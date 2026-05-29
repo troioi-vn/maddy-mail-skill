@@ -45,7 +45,7 @@ Example:
 
 ```json
 {
-  "ssh_host": "kit",
+  "ssh_host": "mail-host",
   "maddy_path": "/usr/local/bin/maddy",
   "default_account": "mail",
   "accounts": {
