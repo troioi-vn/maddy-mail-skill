@@ -122,7 +122,7 @@ def cmd_send(args):
 
 def cmd_selftest(args):
     cfg=load_config(); name, acc=account(cfg,args.account)
-    token="openpaw-mail-selftest-" + make_msgid(domain="catarchy.space").strip("<>").replace("@","-")
+    token="maddy-mail-selftest-" + make_msgid(domain=acc["email"].split("@",1)[1]).strip("<>").replace("@","-")
     body=f"Self-test disposable message. Token: {token}\n"
     msg=EmailMessage(); msg["From"]=acc["email"]; msg["To"]=acc["email"]; msg["Subject"]=token; msg["Date"]=formatdate(localtime=True); msg["Message-ID"]=make_msgid(domain=acc["email"].split("@",1)[1]); msg.set_content(body)
     with smtplib.SMTP(acc["smtp_host"], int(acc.get("smtp_port",587)), timeout=30) as s:
