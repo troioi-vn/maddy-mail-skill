@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, base64, json, os, re, shlex, smtplib, subprocess, sys, tempfile, textwrap
+import argparse, base64, json, os, re, shlex, smtplib, ssl, subprocess, sys, tempfile, textwrap
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
@@ -101,8 +101,16 @@ def cmd_delete(args):
 def password(acc):
     cmd=acc.get("password_cmd")
     if not cmd: raise SystemExit("missing password_cmd")
-    out=subprocess.check_output(cmd, shell=True)
+    # Run as an argv list, never through a shell. A string is split with shlex;
+    # a pipeline belongs in a small script that password_cmd points at.
+    argv=cmd if isinstance(cmd, list) else shlex.split(cmd)
+    argv=[os.path.expanduser(a) for a in argv]
+    out=subprocess.check_output(argv)
     return out.decode().strip()
+
+def smtp_tls_context():
+    # smtplib.starttls() without a context does not verify the certificate.
+    return ssl.create_default_context()
 
 def cmd_send(args):
     cfg=load_config(); _, acc=account(cfg,args.account)
@@ -117,7 +125,7 @@ def cmd_send(args):
     msg.set_content(body)
     recipients=[x.strip() for x in (args.to.split(",") + (args.cc.split(",") if args.cc else [])) if x.strip()]
     with smtplib.SMTP(acc["smtp_host"], int(acc.get("smtp_port",587)), timeout=30) as s:
-        s.starttls(); s.login(acc["email"], password(acc)); s.send_message(msg, to_addrs=recipients)
+        s.starttls(context=smtp_tls_context()); s.login(acc["email"], password(acc)); s.send_message(msg, to_addrs=recipients)
     print(f"sent: {msg['Message-ID']}")
 
 def cmd_selftest(args):
@@ -126,7 +134,7 @@ def cmd_selftest(args):
     body=f"Self-test disposable message. Token: {token}\n"
     msg=EmailMessage(); msg["From"]=acc["email"]; msg["To"]=acc["email"]; msg["Subject"]=token; msg["Date"]=formatdate(localtime=True); msg["Message-ID"]=make_msgid(domain=acc["email"].split("@",1)[1]); msg.set_content(body)
     with smtplib.SMTP(acc["smtp_host"], int(acc.get("smtp_port",587)), timeout=30) as s:
-        s.starttls(); s.login(acc["email"], password(acc)); s.send_message(msg)
+        s.starttls(context=smtp_tls_context()); s.login(acc["email"], password(acc)); s.send_message(msg)
     print("sent self-test", token)
     import time
     uid=None

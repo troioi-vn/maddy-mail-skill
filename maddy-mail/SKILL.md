@@ -53,13 +53,15 @@ Example:
       "email": "mail@example.com",
       "smtp_host": "mail.example.com",
       "smtp_port": 587,
-      "password_cmd": "cat ~/.config/maddy-mail/mail.pass"
+      "password_cmd": ["cat", "~/.config/maddy-mail/mail.pass"]
     }
   }
 }
 ```
 
-Keep password files out of git and mode `0600`.
+`password_cmd` runs without a shell, as an argv list or as a string split like shell words. A leading `~` is expanded. To use a pipeline or a password manager CLI, put it in a small script and point `password_cmd` at that script.
+
+Keep password files out of git and mode `0600`. SMTP submission uses STARTTLS and verifies the server certificate; trust a private CA through the system store rather than turning verification off.
 
 ## Common commands
 
