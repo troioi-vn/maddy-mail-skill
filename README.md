@@ -1,4 +1,15 @@
-# Maddy Mail skill
+# Maddy Mail skill (archived)
+
+This skill is archived and no longer maintained. It was withdrawn from ClawHub
+on 2026-11-24.
+
+Driving Maddy's CLI over SSH needs admin access to the mail server, which is
+far more than an agent needs for reading and sending its own mail. Use an IMAP
+skill instead, such as
+[imap-smtp-email-maddy-fix](https://github.com/troioi-vn/imap-smtp-email-maddy-fix),
+which also works with Maddy.
+
+---
 
 An agent skill for reading and sending mail on a self-hosted
 [Maddy](https://maddy.email) server you administer. It drives Maddy's own
